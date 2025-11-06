@@ -6,53 +6,60 @@
     <title>Impact Bible School</title>
 
     <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+
     <style>
         body {
-            background-color: #ffffff;
-            color: #232323;
+            /* Use the local image with a dark overlay for text readability */
+            background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url("{{ asset('ibs.jpg') }}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
             height: 100vh;
             margin: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding-left: 5%;
-            padding-right: 5%;
+            color: #ffffff; /* White text to contrast with the dark overlay */
         }
         .content {
             text-align: center;
+            padding: 20px;
         }
         .title {
-            font-size: 4rem;
+            font-size: 3rem;
             font-weight: 700;
             margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
         }
         .btn-backpack {
-            /* Backpack's default purple color approx */
             background-color: #7c69ef;
             border: 1px solid #7c69ef;
             color: #ffffff;
-            padding: 12px 40px;
-            font-size: 1.2rem;
+            padding: 15px 50px;
+            font-size: 1.1rem;
             font-weight: 600;
             text-decoration: none;
             border-radius: 5px;
-            transition: background-color 0.3s ease;
+            transition: all 0.3s ease;
             display: inline-block;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
         .btn-backpack:hover {
             background-color: #6a59cc;
             border-color: #6a59cc;
-            cursor: pointer;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.2);
+            color: #ffffff;
         }
     </style>
 </head>
 <body>
     <div class="content">
-        <h1 class="title">Welcome to Impact Bible School</h1>
+        <h2 class="title">Impact Bible School</h2>
+        <h3 style="padding-bottom: 50px;">Building a strong foundation for practical ministry</h3>
 
         @if (backpack_auth()->check())
-            <a href="{{ backpack_url('dashboard') }}" class="btn-backpack">Home</a>
+            <a href="{{ backpack_url('dashboard') }}" class="btn-backpack">Go to Dashboard</a>
         @else
             <a href="{{ backpack_url('login') }}" class="btn-backpack">Login</a>
         @endif

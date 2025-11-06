@@ -25,12 +25,12 @@
         }
 
         if ($announcements->isEmpty()) {
-             Widget::add()->to('after_content')->type('alert')->class('alert alert-info')->content('No active announcements at this time.');
+             Widget::add()->to('after_content')->type('alert')->class('alert alert-primary')->content('No active announcements at this time.');
         } else {
             // 4. Add all announcement widgets into a SINGLE row container
             Widget::add()->to('after_content')
                 ->type('div')
-                ->class('row') // The Bootstrap row that keeps them together
+                ->class('row text-center') // The Bootstrap row that keeps them together
                 ->content($announcementWidgets);
         }
 @endphp
