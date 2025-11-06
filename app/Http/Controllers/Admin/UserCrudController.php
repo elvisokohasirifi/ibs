@@ -83,7 +83,7 @@ class UserCrudController extends CrudController
     {
         CRUD::setValidation(\App\Http\Requests\UserRequest::class);
         CRUD::addField(['name' => 'name', 'label' => 'Name', 'type' => 'text']);
-        CRUD::addField(['name' => 'student_id_number', 'label' => 'Student ID', 'type' => 'text', 'hint' => 'Exactly 9 characters. Empty for admins.']);
+        CRUD::addField(['name' => 'student_id_number', 'label' => 'Student ID', 'type' => 'text', 'hint' => 'Leave empty for admins.']);
         CRUD::addField(['name' => 'email', 'label' => 'Email', 'type' => 'email']);
         CRUD::addField(['name' => 'password', 'label' => 'Password', 'type' => 'password']);
 
