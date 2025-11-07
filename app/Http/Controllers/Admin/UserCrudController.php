@@ -26,7 +26,7 @@ class UserCrudController extends CrudController
     //use \Backpack\ActivityLog\Http\Controllers\Operations\ModelActivityOperation;
     //use \Backpack\ActivityLog\Http\Controllers\Operations\EntryActivityOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
-    use \Backpack\ReviseOperation\ReviseOperation;
+    //use \Backpack\ReviseOperation\ReviseOperation;
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
