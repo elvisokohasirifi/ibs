@@ -17,6 +17,8 @@ Route::group([
     ),
     'namespace'  => 'App\Http\Controllers\Admin',
 ], function () { // custom admin routes
+    Route::get('user/bulk-email', 'UserCrudController@getBulkEmailForm');
+    Route::post('user/bulk-email', 'UserCrudController@postBulkEmailForm');
     Route::get('user/upload', 'UserCrudController@showUploadForm');
     Route::post('user/upload', 'UserCrudController@handleUpload');
     Route::crud('user', 'UserCrudController');
@@ -26,4 +28,5 @@ Route::group([
     Route::post('grade/upload', 'GradeCrudController@handleUpload');
     Route::crud('grade', 'GradeCrudController');
     Route::crud('announcement', 'AnnouncementCrudController');
+    Route::crud('message', 'MessageCrudController');
 }); // this should be the absolute last line of this file

@@ -23,7 +23,7 @@ class CourseMaterialCrudController extends CrudController
     use \Backpack\ReviseOperation\ReviseOperation;
     //use \Backpack\ActivityLog\Http\Controllers\Operations\ModelActivityOperation;
     //use \Backpack\ActivityLog\Http\Controllers\Operations\EntryActivityOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
+    //use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
 
     use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation { store as traitStore; }
 

@@ -10,3 +10,7 @@ html,
 .btn {
     font-family: 'Space Grotesk', sans-serif !important;
 }
+
+code{
+    color: yellow;
+}

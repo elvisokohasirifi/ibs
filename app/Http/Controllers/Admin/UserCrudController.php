@@ -10,6 +10,11 @@ use App\Imports\StudentsImport;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
 
+use App\Models\User;
+use App\Models\Message;
+use App\Models\MessageLog;
+use App\Jobs\SendBulkEmailJob;
+
 /**
  * Class UserCrudController
  * @package App\Http\Controllers\Admin
@@ -25,7 +30,7 @@ class UserCrudController extends CrudController
 
     //use \Backpack\ActivityLog\Http\Controllers\Operations\ModelActivityOperation;
     //use \Backpack\ActivityLog\Http\Controllers\Operations\EntryActivityOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
+    //use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
     //use \Backpack\ReviseOperation\ReviseOperation;
 
     /**
@@ -35,7 +40,7 @@ class UserCrudController extends CrudController
      */
     public function setup()
     {
-        CRUD::setModel(\App\Models\User::class);
+        CRUD::setModel(User::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/user');
         CRUD::setEntityNameStrings('user', 'users');
         
@@ -59,6 +64,7 @@ class UserCrudController extends CrudController
     protected function setupListOperation()
     {
         $this->crud->addButtonFromView('top', 'import_students', 'import_students_button', 'end');
+        $this->crud->addButtonFromView('top', 'bulk_email', 'bulk_email_button', 'end');
 
         CRUD::column('name');
         CRUD::column('student_id_number')->label('Student ID');
@@ -140,5 +146,57 @@ class UserCrudController extends CrudController
             \Alert::error('Error importing students: ' . $e->getMessage())->flash();
             return redirect()->back();
         }
+    }
+
+    public function getBulkEmailForm()
+    {
+        // Only admins/superadmins
+        if (!backpack_user()->isAdmin() && !backpack_user()->isSuperAdmin()) {
+            abort(403);
+        }
+
+        $data['crud'] = $this->crud;
+        $data['title'] = 'Send Bulk Email';
+        $data['students'] = User::where('role', 'student')->get();
+        return view('admin.users.bulk_email_form', $data);
+    }
+
+    public function postBulkEmailForm(Request $request)
+    {
+        if (!backpack_user()->isAdmin() && !backpack_user()->isSuperAdmin()) {
+            abort(403);
+        }
+
+        $request->validate([
+            'subject' => 'required|string|max:255',
+            'body' => 'required|string',
+            'recipients' => 'nullable|array',
+        ]);
+
+        // 1. Save the master message
+        $message = Message::create([
+            'user_id' => backpack_user()->id,
+            'subject' => $request->subject,
+            'body' => $request->body,
+        ]);
+
+        // 2. Determine recipient list
+        if ($request->has('all_students')) {
+            $recipients = User::where('role', 'student')->get();
+        } else {
+            $recipients = User::whereIn('id', $request->recipients ?? [])->get();
+        }
+
+        // 3. Log and dispatch jobs
+        foreach ($recipients as $recipient) {
+            MessageLog::create([
+                'message_id' => $message->id,
+                'user_id' => $recipient->id,
+            ]);
+            SendBulkEmailJob::dispatch($recipient, $message);
+        }
+
+        \Alert::success(count($recipients) . ' emails are being sent.')->flash();
+        return redirect()->to($this->crud->route);
     }
 }
