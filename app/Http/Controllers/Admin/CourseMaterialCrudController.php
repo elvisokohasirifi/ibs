@@ -98,6 +98,8 @@ class CourseMaterialCrudController extends CrudController
             'name'      => 'file_path',
             'label'     => 'Upload Material',
             'type'      => 'upload',
+            'upload'    => true,     
+            //'disk'      => 'uploads', 
         ]);
     }
     /**
