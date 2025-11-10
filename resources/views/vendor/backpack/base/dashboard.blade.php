@@ -6,7 +6,7 @@
 
     $widgets['before_content'][] = [
         'type'        => 'jumbotron',
-        'heading'     => 'Welcome ' . backpack_user()->name . '!',
+        'heading'     => 'Welcome ' . explode(' ', backpack_user()->name)[0] . '!',
         'content'      => 'Upcoming events and announcements will be displayed below'
     ];
 
