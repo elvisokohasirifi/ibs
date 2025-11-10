@@ -19,9 +19,6 @@ class ModuleCrudController extends CrudController
     use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
     use \Backpack\ReviseOperation\ReviseOperation;
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\ModelActivityOperation;
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\EntryActivityOperation;
-    //use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
@@ -60,6 +57,9 @@ class ModuleCrudController extends CrudController
      */
     protected function setupCreateOperation()
     {
+        CRUD::setValidation([
+            'name' => 'required|min:5|max:255',
+        ]);
         CRUD::addField(['name' => 'name', 'label' => 'Module Name']);
         CRUD::addField(['name' => 'description', 'type' => 'textarea']);
         CRUD::addField(['name' => 'sequence_order', 'type' => 'number', 'default' => 1]);

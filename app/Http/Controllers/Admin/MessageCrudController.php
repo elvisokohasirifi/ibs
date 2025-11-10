@@ -44,7 +44,7 @@ class MessageCrudController extends CrudController
         CRUD::addColumn([
             'name'  => 'subject',
             'label' => 'Subject',
-            'limit' => 1000, // <-- Add this line
+            'limit' => 1000, 
         ]);
         CRUD::column('sender')->label('Sent By');
         CRUD::column('created_at')->label('Sent At');
@@ -55,7 +55,7 @@ class MessageCrudController extends CrudController
         CRUD::addColumn([
             'name'  => 'subject',
             'label' => 'Subject',
-            'limit' => 1000, // <-- Add this line
+            'limit' => 1000, 
         ]);
         CRUD::column('sender')->label('Sent By');
         CRUD::column('created_at')->label('Sent At');

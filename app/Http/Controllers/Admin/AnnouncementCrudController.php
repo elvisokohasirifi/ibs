@@ -19,9 +19,6 @@ class AnnouncementCrudController extends CrudController
     use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
     use \Backpack\ReviseOperation\ReviseOperation;
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\ModelActivityOperation;
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\EntryActivityOperation;
-    //use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.

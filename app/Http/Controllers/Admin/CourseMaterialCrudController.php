@@ -16,14 +16,10 @@ use Illuminate\Support\Facades\Auth; // Import Auth facade
 class CourseMaterialCrudController extends CrudController
 {
     use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
-    //use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
     use \Backpack\ReviseOperation\ReviseOperation;
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\ModelActivityOperation;
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\EntryActivityOperation;
-    //use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
 
     use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation { store as traitStore; }
 
@@ -62,17 +58,16 @@ class CourseMaterialCrudController extends CrudController
                     return '-';
                 }
 
-                // 1. Get the full URL using Laravel's Storage facade
-                // Ensure you have run 'php artisan storage:link'
-                $url = \Illuminate\Support\Facades\Storage::url($entry->file_path);
+                // The asset() helper builds a URL to your public folder.
+                // We construct the path you defined in your mutator.
+                $url = asset('uploads/course-materials/' . $entry->file_path);
 
-                // 2. Return a clickable HTML link
-                // target="_blank" opens it in a new tab
                 return '<a href="'. $url .'" target="_blank" rel="noopener noreferrer">
                             <i class="la la-download"></i> View File
                         </a>';
             }
         ]);
+        CRUD::column('description');
     }
 
     /**
@@ -83,6 +78,12 @@ class CourseMaterialCrudController extends CrudController
      */
     protected function setupCreateOperation()
     {
+        CRUD::setValidation([
+            'title' => 'required|min:5|max:255',
+            'file_path' => 'required',
+            'module_id' => 'required',
+        ]);
+
         CRUD::addField([
             'label'     => "Module",
             'type'      => 'select',
@@ -93,7 +94,11 @@ class CourseMaterialCrudController extends CrudController
         ]);
         CRUD::addField(['name' => 'title', 'type' => 'text']);
         CRUD::addField(['name' => 'description', 'type' => 'textarea']);
-        CRUD::addField(['name' => 'file_path', 'label' => 'Upload Material', 'type' => 'upload', 'upload' => true, 'disk' => 'public']);
+        CRUD::addField([
+            'name'      => 'file_path',
+            'label'     => 'Upload Material',
+            'type'      => 'upload',
+        ]);
     }
     /**
      * Define what happens when the Update operation is loaded.

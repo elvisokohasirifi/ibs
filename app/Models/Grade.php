@@ -28,4 +28,27 @@ class Grade extends Model
     {
         return $this->user_id;
     }
+
+    public function getStudentNameWithIdAttribute()
+    {
+        // Check if the student relationship is loaded and exists
+        if ($this->student) {
+            return ($this->student->student_id_number ?? 'N/A') . ' - ' . $this->student->name;
+        }
+        return 'N/A';
+    }
+
+    public function getFormattedScoreAttribute()
+    {
+        // Get the raw score value
+        $score = $this->score;
+
+        // Check if the score is a whole number
+        if ($score == (int)$score) {
+            return (int)$score; // Cast to integer (95.00 -> 95)
+        }
+
+        // Otherwise, cast to float (which removes trailing zeros, e.g., 95.50 -> 95.5)
+        return (float)$score;
+    }
 }

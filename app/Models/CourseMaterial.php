@@ -40,4 +40,23 @@ class CourseMaterial extends Model
     {
         return $this->title;
     }
+
+    public function setFilePathAttribute($value)
+    {
+        if ($value) {
+            $prefix = '/uploads/course-materials';
+
+            // Delete the previous image if exists (for Update Operation)
+            if ($this->file_path) {
+                $previousImagePath = public_path($prefix) . $this->file_path;
+                if (file_exists($previousImagePath)) {
+                    unlink($previousImagePath);
+                }
+            }
+
+            $fileName = time() . '_' . uniqid() . '.' . $value->getClientOriginalExtension();
+            $value->move(public_path($prefix), $fileName);
+            $this->attributes['file_path'] = $fileName;
+        }
+    }
 }

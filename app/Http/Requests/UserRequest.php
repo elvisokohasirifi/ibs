@@ -15,7 +15,7 @@ class UserRequest extends FormRequest
         return [
             'name' => 'required|min:2|max:255',
             'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($this->id)],
-            'password' => 'sometimes|nullable|min:6',
+            'password' => 'required|min:6',
             'role' => ['required', Rule::in($allowedRoles)],
             'student_id_number' => ['nullable', 'string', Rule::unique('users', 'student_id_number')->ignore($this->id)],
         ];

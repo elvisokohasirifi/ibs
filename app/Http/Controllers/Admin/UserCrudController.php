@@ -15,6 +15,8 @@ use App\Models\Message;
 use App\Models\MessageLog;
 use App\Jobs\SendBulkEmailJob;
 
+use Illuminate\Support\Facades\Hash; 
+
 /**
  * Class UserCrudController
  * @package App\Http\Controllers\Admin
@@ -23,15 +25,11 @@ use App\Jobs\SendBulkEmailJob;
 class UserCrudController extends CrudController
 {
     use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+    use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation { store as traitStore; }
+    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation { update as traitUpdate; }
     use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
 
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\ModelActivityOperation;
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\EntryActivityOperation;
-    //use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
-    //use \Backpack\ReviseOperation\ReviseOperation;
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
@@ -69,7 +67,6 @@ class UserCrudController extends CrudController
         CRUD::column('name');
         CRUD::column('student_id_number')->label('Student ID');
         CRUD::column('email');
-        CRUD::column('password');
         CRUD::addColumn([
             'name' => 'role', 'label' => 'Role', 'type' => 'custom_html',
             'value' => function($entry) {
@@ -198,5 +195,92 @@ class UserCrudController extends CrudController
 
         \Alert::success(count($recipients) . ' emails are being sent.')->flash();
         return redirect()->to($this->crud->route);
+    }
+
+    /**
+     * Override the Store (Create) method.
+     */
+    public function store()
+    {
+        $this->crud->setRequest($this->crud->validateRequest());
+        $request = $this->crud->getRequest();
+
+        // Manually hash the password
+        $hashedPassword = Hash::make($request->input('password'));
+        
+        // Put the hashed password back into the request
+        $request->request->set('password', $hashedPassword);
+        
+        // Call the original trait store method
+        return $this->traitStore();
+    }
+
+    /**
+     * Override the Update method.
+     */
+    public function update()
+    {
+        $this->crud->setRequest($this->crud->validateRequest());
+        $request = $this->crud->getRequest();
+
+        // Check if a new password was provided
+        if ($request->input('password')) {
+            // Manually hash the new password
+            $hashedPassword = Hash::make($request->input('password'));
+            $request->request->set('password', $hashedPassword);
+        } else {
+            // If password field is empty, remove it from the request
+            // This prevents it from overwriting the existing password with null
+            $request->request->remove('password');
+        }
+
+        // Call the original trait update method
+        return $this->traitUpdate();
+    }
+
+    protected function setupShowOperation()
+    {
+        // Eager-load the grades and their modules to prevent N+1 queries
+        $this->crud->with(['grades.module']);
+
+        CRUD::column('name');
+        CRUD::column('student_id_number')->label('Student ID');
+        CRUD::column('email');
+
+        // --- Add this block to display all grades ---
+        CRUD::addColumn([
+            'name'  => 'grades',
+            'label' => 'All Grades',
+            'type'  => 'custom_html',
+            'value' => function($entry) {
+                // $entry is the User object
+
+                if ($entry->grades->isEmpty()) {
+                    return '<p>No grades have been entered for this student.</p>';
+                }
+
+                // Sort grades by the module's sequence order
+                $sortedGrades = $entry->grades->sortBy(function($grade) {
+                    return $grade->module->sequence_order ?? 0;
+                });
+
+                // Build an HTML table
+                $html = '<table class="table table-sm table-striped">';
+                $html .= '<thead><tr><th>Module</th><th>Score</th></tr></thead>';
+                $html .= '<tbody>';
+
+                foreach ($sortedGrades as $grade) {
+                    $moduleName = $grade->module ? e($grade->module->name) : 'N/A';
+                    
+                    // Use the 'formattedScore' accessor we created
+                    $score = e($grade->formattedScore);
+                    
+                    $html .= "<tr><td>{$moduleName}</td><td>{$score}</td></tr>";
+                }
+
+                $html .= '</tbody></table>';
+                return $html;
+            }
+        ]);
     }
 }

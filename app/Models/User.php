@@ -21,9 +21,18 @@ class User extends Authenticatable
 
     public function setPasswordAttribute($value)
     {
-        // Only hash if it's not already hashed and not empty
-        if (!empty($value)) {
-             $this->attributes['password'] = Hash::make($value);
+        // 1. Only do anything if the value is not empty
+        if (empty($value)) {
+            return;
+        }
+
+        // 2. Check if the value is already a 60-character Bcrypt hash
+        if (strlen($value) === 60 && strpos($value, '$2y$') === 0) {
+            // It's already hashed, so just set it
+            $this->attributes['password'] = $value;
+        } else {
+            // It's plain text, so hash it
+            $this->attributes['password'] = Hash::make($value);
         }
     }
 

@@ -23,9 +23,6 @@ class GradeCrudController extends CrudController
     use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
     use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
     use \Backpack\ReviseOperation\ReviseOperation;
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\ModelActivityOperation;
-    //use \Backpack\ActivityLog\Http\Controllers\Operations\EntryActivityOperation;
-    //use \Backpack\CRUD\app\Http\Controllers\Operations\CloneOperation;
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
@@ -59,10 +56,25 @@ class GradeCrudController extends CrudController
             $this->crud->addButtonFromView('top', 'upload_grades', 'upload_grades_button', 'end');
         }
         if (!backpack_user()->isStudent()) {
-            CRUD::column('student');
+            CRUD::addColumn([
+                'name'  => 'studentNameWithId', // This MUST match the accessor name (get[StudentNameWithId]Attribute)
+                'label' => 'Student',
+                'type'  => 'text',
+                // Make it searchable
+                'searchLogic' => function ($query, $column, $searchTerm) {
+                    $query->orWhereHas('student', function ($q) use ($searchTerm) {
+                        $q->where('name', 'like', '%'.$searchTerm.'%')
+                          ->orWhere('student_id_number', 'like', '%'.$searchTerm.'%');
+                    });
+                },
+            ]);
         }
         CRUD::column('module');
-        CRUD::column('score');
+        CRUD::addColumn([
+            'name'  => 'formattedScore', // This MUST match your accessor
+            'label' => 'Score',
+            'type'  => 'text',
+        ]);
     }
 
     /**
@@ -73,6 +85,11 @@ class GradeCrudController extends CrudController
      */
     protected function setupCreateOperation()
     {
+        CRUD::setValidation([
+            'module_id' => 'required',
+            'student' => 'required',
+            'score' => 'required',
+        ]);
         CRUD::addField([
             'label'     => "Module",
             'type'      => 'select',

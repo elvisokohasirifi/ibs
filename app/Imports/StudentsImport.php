@@ -26,7 +26,7 @@ class StudentsImport implements ToModel, WithHeadingRow, WithValidation
             // Set password to the student ID.
             // The User model's mutator will automatically hash this if you added it.
             // If NOT using a mutator, use: 'password' => Hash::make($row['student_id']),
-            'password'          => $row['student_id'],
+            'password'          => Hash::make($row['student_id']),
             'role'              => 'student',
         ]);
     }
