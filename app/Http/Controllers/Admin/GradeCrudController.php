@@ -60,6 +60,7 @@ class GradeCrudController extends CrudController
                 'name'  => 'studentNameWithId', // This MUST match the accessor name (get[StudentNameWithId]Attribute)
                 'label' => 'Student',
                 'type'  => 'text',
+                'limit' => '200',
                 // Make it searchable
                 'searchLogic' => function ($query, $column, $searchTerm) {
                     $query->orWhereHas('student', function ($q) use ($searchTerm) {
