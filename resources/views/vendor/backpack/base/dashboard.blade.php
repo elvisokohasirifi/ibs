@@ -5,9 +5,10 @@
     $announcements = App\Models\Announcement::active()->latest()->get();
 
     $widgets['before_content'][] = [
-        'type'        => 'jumbotron',
+        'type'        => 'heading',
         'heading'     => 'Welcome ' . explode(' ', backpack_user()->name)[0] . '!',
-        'content'      => 'Upcoming events and announcements will be displayed below'
+        'description'      => 'Upcoming events and announcements will be displayed below',
+        'class' => 'mb-5'
     ];
 
     if (!backpack_user()->isStudent()) {
