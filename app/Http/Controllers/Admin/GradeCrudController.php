@@ -34,7 +34,8 @@ class GradeCrudController extends CrudController
         CRUD::setModel(\App\Models\Grade::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/grade');
         CRUD::setEntityNameStrings('grade', 'grades');
-
+        $this->crud->orderBy('module_id', 'desc');
+        $this->crud->orderBy('score', 'desc');
         if (backpack_user()->isStudent()) {
             // Deny all actions that modify data
             $this->crud->denyAccess(['create', 'update', 'delete', 'show']);

@@ -41,6 +41,7 @@ class UserCrudController extends CrudController
         CRUD::setModel(User::class);
         CRUD::setRoute(config('backpack.base.route_prefix') . '/user');
         CRUD::setEntityNameStrings('user', 'users');
+        $this->crud->enableExportButtons();
         
         if (backpack_user()->isStudent()) {
             // Completely block access to the user management list
@@ -63,7 +64,7 @@ class UserCrudController extends CrudController
     {
         $this->crud->addButtonFromView('top', 'import_students', 'import_students_button', 'end');
         $this->crud->addButtonFromView('top', 'bulk_email', 'bulk_email_button', 'end');
-
+        $this->crud->orderBy('name', 'asc');
         CRUD::column('name');
         CRUD::column('student_id_number')->label('Student ID');
         CRUD::column('email');
